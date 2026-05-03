@@ -10,7 +10,8 @@ Implementado nos repos existentes:
 - `delfos-api`: foundation administrativa/declarativa com tenants, users, connections,
   credentials, datasets, field-mappings, query-definitions, dashboard-definitions,
   report-definitions, runtime/execution-requests e planejamento documental da futura bridge
-  `ExecutionRequest -> ConnectorExecutionCommand`;
+  `ExecutionRequest -> ConnectorExecutionCommand`, incluindo o Bridge Resolver Design em
+  `docs/runtime-connectors-bridge-resolver-design.md` no repositorio da API;
 - `delfos-web`: foundation visual para Connections, Credentials, Field Mappings, Datasets,
   Queries, Dashboards, Widgets, Reports, Runtime Monitor, dry-run, demo execute e timeline;
 - `delfos-connectors`: foundation documental de contratos, fronteiras, seguranca e isolamento,
@@ -76,6 +77,16 @@ proposta.
 Esta fase registra como a API podera futuramente montar um `ConnectorExecutionCommand` seguro a
 partir de uma execution request. Ela nao implementa bridge real, nao chama connectors, nao cria
 transporte, nao cria worker/fila/cache/scheduler/local agent e nao autoriza conector real.
+
+### Runtime Connectors Bridge Resolver Design
+
+Status: documentado no `delfos-api` em
+`docs/runtime-connectors-bridge-resolver-design.md`.
+
+Esta fase detalha interfaces internas futuras, responsabilidades, fluxo de preparo, matriz de
+testes, estrategia source-agnostic, riscos e mitigacoes para transformar uma `ExecutionRequest` em
+um command shape seguro. O `delfos-connectors` continua sem execucao real, endpoint, worker, fila,
+cache, scheduler, local agent, SQL/API externa, export real ou descriptografia real.
 
 ## Proxima fase planejada
 
