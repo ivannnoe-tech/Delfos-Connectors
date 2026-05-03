@@ -17,6 +17,10 @@ Implementado nos repos existentes:
 Tambem ja existe hardening de UX/safety para dry-run, demo execute, timeline, blockers,
 warnings, checks e estados foundation no `delfos-web`.
 
+CI minimo ja esta configurado neste repositorio para validar Markdown e links relativos. Na
+Skeleton Foundation, quando `package.json` existir, o pipeline podera evoluir para
+format:check, lint, test e build.
+
 ## Nao implementado
 
 - conector real;
