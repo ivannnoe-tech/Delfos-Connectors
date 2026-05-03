@@ -9,7 +9,8 @@ Implementado nos repos existentes:
 
 - `delfos-api`: foundation administrativa/declarativa com tenants, users, connections,
   credentials, datasets, field-mappings, query-definitions, dashboard-definitions,
-  report-definitions e runtime/execution-requests;
+  report-definitions, runtime/execution-requests e planejamento documental da futura bridge
+  `ExecutionRequest -> ConnectorExecutionCommand`;
 - `delfos-web`: foundation visual para Connections, Credentials, Field Mappings, Datasets,
   Queries, Dashboards, Widgets, Reports, Runtime Monitor, dry-run, demo execute e timeline;
 - `delfos-connectors`: foundation documental de contratos, fronteiras, seguranca e isolamento,
@@ -67,10 +68,19 @@ Esta fase criou:
 A Skeleton Foundation nao cria conector real, worker real, fila real, cache real, scheduler real,
 local agent real, SQL/API externa real, export real ou acesso a fonte de cliente.
 
+### Runtime Connectors Bridge Planning
+
+Status: documentado no `delfos-api` em `docs/runtime-connectors-bridge-plan.md` e ADR-0015
+proposta.
+
+Esta fase registra como a API podera futuramente montar um `ConnectorExecutionCommand` seguro a
+partir de uma execution request. Ela nao implementa bridge real, nao chama connectors, nao cria
+transporte, nao cria worker/fila/cache/scheduler/local agent e nao autoriza conector real.
+
 ## Proxima fase planejada
 
 Qualquer proxima fase deve manter conectores reais como trabalho futuro ate haver escopo explicito,
-revisao de seguranca e alinhamento com `delfos-api` e `delfos-web`.
+revisao de seguranca, decisao de transporte e alinhamento com `delfos-api` e `delfos-web`.
 
 ## Fases futuras possiveis
 
