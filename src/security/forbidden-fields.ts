@@ -20,7 +20,28 @@ const FORBIDDEN_FIELD_NAMES = [
 
 const NORMALIZED_FORBIDDEN_FIELD_NAMES = new Set(FORBIDDEN_FIELD_NAMES.map(normalizeFieldName));
 
+const FORBIDDEN_FIELD_FRAGMENTS = [
+  "password",
+  "token",
+  "accesstoken",
+  "refreshtoken",
+  "secret",
+  "clientsecret",
+  "privatekey",
+  "apikey",
+  "bearertoken",
+  "authorization",
+  "cookie",
+  "setcookie",
+  "connectionstring",
+  "rawerror",
+  "rawresponse",
+  "rawpayload",
+  "stacktrace"
+] as const;
+
 const SUSPICIOUS_SECRET_VALUE_PATTERNS = [
+  /\b(password|token|secret|private[_\s-]?key|api[_\s-]?key|client[_\s-]?secret)\b/iu,
   /\bpassword\s*[:=]/iu,
   /\b(access[_-]?token|refresh[_-]?token|api[_-]?key|private[_-]?key)\s*[:=]/iu,
   /\b(secret|client[_-]?secret)\s*[:=]/iu,
@@ -43,7 +64,11 @@ export function normalizeFieldName(value: string): string {
 }
 
 export function isForbiddenFieldName(value: string): boolean {
-  return NORMALIZED_FORBIDDEN_FIELD_NAMES.has(normalizeFieldName(value));
+  const normalized = normalizeFieldName(value);
+  return (
+    NORMALIZED_FORBIDDEN_FIELD_NAMES.has(normalized) ||
+    FORBIDDEN_FIELD_FRAGMENTS.some((fragment) => normalized.includes(fragment))
+  );
 }
 
 export function isSuspiciousSecretValue(value: string): boolean {

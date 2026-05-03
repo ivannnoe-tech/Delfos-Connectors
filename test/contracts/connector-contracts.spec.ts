@@ -86,4 +86,33 @@ describe("connector contracts", () => {
     expect(context.tenantScope.tenantId).toBe(command.tenantId);
     expect(result.executionRequestId).toBe(command.executionRequestId);
   });
+
+  it("keeps contracts source-agnostic for SQL, JSON, files and future sources", () => {
+    const sourceTypes = ["sql_server", "postgresql", "mysql", "mongodb", "rest_json", "file_like"];
+
+    sourceTypes.forEach((sourceType) => {
+      const metadata: ConnectorSafeMetadata = {
+        sourceType,
+        sourcePath: "orders.items[].amount",
+        fieldPath: "logical.amount",
+        mappingKind: "field_path"
+      };
+      const command: ConnectorExecutionCommand = {
+        executionRequestId: `exec_req_${sourceType}`,
+        tenantId: "tenant_demo_001",
+        sourceType,
+        capability: "preview_dataset",
+        mode: "preview",
+        requestedAt: "2026-05-03T12:00:00.000Z",
+        requestId: `req_${sourceType}`,
+        correlationId: `corr_${sourceType}`,
+        safeParameters: metadata,
+        metadata
+      };
+
+      expect(command.sourceType).toBe(sourceType);
+      expect(command.safeParameters).toEqual(metadata);
+      expect(JSON.stringify(command).toLowerCase()).not.toContain("select ");
+    });
+  });
 });

@@ -91,6 +91,31 @@ describe("FakeConnectorAdapter", () => {
     expect(exportResult.safeMetadata.realExecutionStarted).toBe(false);
   });
 
+  it("returns a safe dry_run result without real execution", () => {
+    const adapter = new FakeConnectorAdapter();
+
+    const result = adapter.execute(baseCommand({ mode: "dry_run" }));
+
+    expect(result.status).toBe("completed");
+    expect(result.mode).toBe("dry_run");
+    expect(result.tenantId).toBe("tenant_demo_001");
+    expect(result.safeMetadata.realExecutionStarted).toBe(false);
+    expect(findForbiddenFields(result)).toEqual([]);
+  });
+
+  it("returns a safe preview result without real execution", () => {
+    const adapter = new FakeConnectorAdapter();
+
+    const result = adapter.execute(baseCommand({ mode: "preview" }));
+
+    expect(result.status).toBe("completed");
+    expect(result.mode).toBe("preview");
+    expect(result.tenantId).toBe("tenant_demo_001");
+    expect(result.dataPreview?.masked).toBe(true);
+    expect(result.safeMetadata.realExecutionStarted).toBe(false);
+    expect(findForbiddenFields(result)).toEqual([]);
+  });
+
   it("returns completed_demo for demo mode when supported", () => {
     const adapter = new FakeConnectorAdapter();
 
@@ -113,6 +138,21 @@ describe("FakeConnectorAdapter", () => {
 
     expect(result.status).toBe("blocked");
     expect(result.safeMetadata.realExecutionStarted).toBe(false);
+  });
+
+  it("returns deterministic output for the same invalid command", () => {
+    const adapter = new FakeConnectorAdapter();
+    const command = baseCommand({
+      requestedAt: "not-a-date",
+      connectionId: "conn_demo_001"
+    });
+
+    const first = adapter.execute(command);
+    const second = adapter.execute(command);
+
+    expect(first).toEqual(second);
+    expect(first.status).toBe("blocked");
+    expect(first.error?.occurredAt).toBe("2026-05-03T12:00:00.000Z");
   });
 
   it("does not include forbidden fields in fake adapter result", () => {

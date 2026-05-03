@@ -11,10 +11,13 @@ import type { ConnectorSafeMetadata } from "../contracts/connector-safe-metadata
 import { validateExecutionCommand } from "./validate-execution-command.js";
 
 const SUPPORTED_FAKE_MODES = new Set(["demo", "dry_run", "preview"]);
+const DEFAULT_FAKE_ERROR_TIMESTAMP = "2026-05-03T12:00:00.000Z";
 
 export class FakeConnectorAdapter {
   public execute(command: unknown): ConnectorExecutionResult {
-    const validation = validateExecutionCommand(command);
+    const validation = validateExecutionCommand(command, {
+      occurredAt: readDeterministicErrorTimestamp(command)
+    });
 
     if (!validation.valid) {
       const status = validation.error.category === "not_supported" ? "not_supported" : "blocked";
@@ -118,7 +121,7 @@ function blockedResult(
   const correlationId = readString(record.correlationId) ?? "unknown";
   const capability = readCapability(record.capability);
   const mode = readMode(record.mode);
-  const now = error?.occurredAt ?? new Date().toISOString();
+  const now = error.occurredAt;
 
   return {
     tenantId,
@@ -238,7 +241,7 @@ function buildSchemaInspection(
     objects: [
       {
         name: "demo_object",
-        type: "demo_table",
+        type: "demo_entity",
         safeMetadata: { fake: true }
       }
     ],
@@ -320,4 +323,18 @@ function readMode(value: unknown): ConnectorExecutionResult["mode"] {
     return value;
   }
   return "dry_run";
+}
+
+function readDeterministicErrorTimestamp(command: unknown): string {
+  if (command !== null && typeof command === "object" && !Array.isArray(command)) {
+    const requestedAt = (command as Record<string, unknown>).requestedAt;
+    if (typeof requestedAt === "string") {
+      const parsed = Date.parse(requestedAt);
+      if (!Number.isNaN(parsed)) {
+        return new Date(parsed).toISOString();
+      }
+    }
+  }
+
+  return DEFAULT_FAKE_ERROR_TIMESTAMP;
 }

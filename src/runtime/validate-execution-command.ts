@@ -15,7 +15,8 @@ export type ConnectorExecutionCommandValidationResult =
     };
 
 export function validateExecutionCommand(
-  command: unknown
+  command: unknown,
+  options: { readonly occurredAt?: string } = {}
 ): ConnectorExecutionCommandValidationResult {
   try {
     return {
@@ -23,7 +24,7 @@ export function validateExecutionCommand(
       command: assertSafeCommand(command)
     };
   } catch (error) {
-    const context = readSafeContext(command);
+    const context = readSafeContext(command, options.occurredAt);
     return {
       valid: false,
       error: sanitizeError(error, context)
@@ -31,15 +32,19 @@ export function validateExecutionCommand(
   }
 }
 
-function readSafeContext(command: unknown): {
+function readSafeContext(
+  command: unknown,
+  occurredAt?: string
+): {
   readonly tenantId?: string;
   readonly executionRequestId?: string;
   readonly requestId?: string;
   readonly correlationId?: string;
+  readonly occurredAt?: string;
   readonly safeMetadata: unknown;
 } {
   if (command === null || typeof command !== "object" || Array.isArray(command)) {
-    return { safeMetadata: {} };
+    return occurredAt === undefined ? { safeMetadata: {} } : { occurredAt, safeMetadata: {} };
   }
 
   const record = command as Record<string, unknown>;
@@ -48,6 +53,7 @@ function readSafeContext(command: unknown): {
     executionRequestId?: string;
     requestId?: string;
     correlationId?: string;
+    occurredAt?: string;
     safeMetadata: unknown;
   } = {
     safeMetadata: sanitizeMetadata({
@@ -72,6 +78,9 @@ function readSafeContext(command: unknown): {
   }
   if (correlationId !== undefined) {
     context.correlationId = correlationId;
+  }
+  if (occurredAt !== undefined) {
+    context.occurredAt = occurredAt;
   }
 
   return context;

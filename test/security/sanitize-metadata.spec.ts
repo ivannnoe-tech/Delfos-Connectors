@@ -54,6 +54,34 @@ describe("sanitizeMetadata", () => {
     ]);
   });
 
+  it("detects composed sensitive aliases recursively", () => {
+    const findings = findForbiddenFields({
+      secretValue: "x",
+      nested: {
+        dbPassword: "x",
+        authToken: "x",
+        apiToken: "x",
+        bearerToken: "x",
+        deeper: {
+          databasePassword: "x",
+          connectionSecret: "x",
+          credentialSecret: "x"
+        }
+      }
+    });
+
+    expect(findings.map((finding) => finding.field)).toEqual([
+      "secretValue",
+      "dbPassword",
+      "authToken",
+      "apiToken",
+      "bearerToken",
+      "databasePassword",
+      "connectionSecret",
+      "credentialSecret"
+    ]);
+  });
+
   it("does not mutate the original object", () => {
     const original = {
       safe: "kept",

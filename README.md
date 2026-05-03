@@ -88,9 +88,9 @@ npm run build
 - Qualquer implementacao real exige escopo explicito, revisao de seguranca e alinhamento com
   `delfos-api` e `delfos-web`.
 
-## Next Planned Phase
+## Current Hardening Status
 
-A fase atual e **Delfos Connectors Skeleton Foundation**.
+A fase atual e **Delfos Connectors Skeleton Safety Hardening**.
 
 Mesmo com o skeleton tecnico, continuam fora de escopo: conector real, worker real, fila real,
 cache real, scheduler real, local agent real, SQL/API externa real, export real, descriptografia

@@ -3,7 +3,8 @@
 > Status: contrato conceitual futuro.
 > Escopo: modelos, campos seguros, capabilities, modos, estados e envelopes sanitizados para o
 > futuro `delfos-connectors`.
-> Nao implementa codigo, endpoint, fila, worker ou execucao real.
+> Implementa apenas tipos TypeScript internos, sanitizacao, validacao e fake adapter foundation.
+> Nao implementa endpoint, fila, worker, conector real ou execucao real.
 
 ## 1. Principios do contrato
 

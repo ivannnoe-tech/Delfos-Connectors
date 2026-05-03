@@ -103,7 +103,7 @@ export function assertSafeCommand(command: unknown): ConnectorExecutionCommand {
   const correlationId = readRequiredString(command, "correlationId");
   const capability = readCapability(command.capability);
   const mode = readMode(command.mode);
-  const requestedAt = readOptionalString(command.requestedAt) ?? new Date().toISOString();
+  const requestedAt = readRequiredIsoString(command, "requestedAt");
   const credentialRef = readOptionalString(command.credentialRef);
   const connectionId = readOptionalString(command.connectionId);
 
@@ -180,6 +180,22 @@ function readOptionalString(value: unknown): string | undefined {
     );
   }
   return value;
+}
+
+function readRequiredIsoString(record: Record<string, unknown>, field: string): string {
+  const value = readRequiredString(record, field);
+  const parsed = Date.parse(value);
+  if (Number.isNaN(parsed)) {
+    throwCommandError(
+      "CONNECTOR_COMMAND_INVALID_TIMESTAMP",
+      `Connector command contains invalid ${field}.`,
+      "validation",
+      {
+        field
+      }
+    );
+  }
+  return new Date(parsed).toISOString();
 }
 
 function readCapability(value: unknown): ConnectorCapability {

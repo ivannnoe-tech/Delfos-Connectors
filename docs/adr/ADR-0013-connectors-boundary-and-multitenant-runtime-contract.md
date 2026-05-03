@@ -3,7 +3,13 @@
 - **Status**: Accepted
 - **Data**: 2026-05-03
 - **Fase impactada**: Delfos Connectors Foundation e fases futuras de execucao real
-- **Implementacao atual**: somente documentacao e estrutura inicial de `delfos-connectors`
+- **Implementacao atual**: documentacao, contratos TypeScript, sanitizacao, validacao e fake
+  adapter deterministico; sem execucao real
+
+> Nota de status - 2026-05-03: apos a Skeleton Foundation, o repositorio contem contratos
+> TypeScript, sanitizacao, validacao e fake adapter. Esta decisao continua nao autorizando
+> execucao real, conector real, worker, fila, cache, scheduler, local agent, SQL/API externa ou
+> descriptografia real de credenciais.
 
 ---
 
@@ -26,8 +32,8 @@ erros, caches ou execucoes.
 
 ## Decisao
 
-Criar a foundation documental do `delfos-connectors` como repositorio separado, sem implementacao
-real.
+Criar a foundation documental e tecnica inicial do `delfos-connectors` como repositorio separado,
+sem implementacao real de execucao.
 
 O futuro `delfos-connectors` recebera apenas um command envelope seguro emitido pelo
 `delfos-api`. Esse envelope deve conter `tenantId`, `executionRequestId`, `requestId`,
@@ -108,7 +114,8 @@ Modelos conceituais aprovados:
 - `ConnectorSchemaInspectionResult`;
 - `ConnectorSanitizedLogEvent`.
 
-Eles sao documentais nesta fase e nao criam DTO, schema, endpoint, fila ou worker.
+Eles sao contratos TypeScript internos nesta fase e nao criam endpoint, fila, worker ou execucao
+real.
 
 ## Campos obrigatorios
 
@@ -282,8 +289,9 @@ e mapping.
   execucao externa, aumenta risco operacional e contraria ADR-0008.
 - **Permitir acesso direto do `delfos-web` a fontes** - rejeitada porque expoe credenciais,
   quebra governanca e impede isolamento server-side.
-- **Criar conector real nesta fase** - rejeitada porque o objetivo atual e foundation documental,
-  sem executar SQL, API externa, worker, fila, cache ou credencial real.
+- **Criar conector real nesta fase** - rejeitada porque o objetivo atual e foundation documental e
+  Skeleton Foundation TypeScript, sem executar SQL, API externa, worker, fila, cache ou credencial
+  real.
 - **Usar `tenantId` como filtro opcional** - rejeitada porque tenant e fronteira de isolamento,
   nao conveniencia de consulta.
 
@@ -307,7 +315,7 @@ e mapping.
 
 - Esta ADR nao altera contratos HTTP existentes.
 - Esta ADR nao muda `delfos-api` nem `delfos-web`.
-- Esta ADR cria apenas base documental para uma fase posterior.
+- Esta ADR cria apenas base documental e Skeleton Foundation TypeScript para uma fase posterior.
 
 ## Fora de escopo
 

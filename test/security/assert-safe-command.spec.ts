@@ -62,6 +62,22 @@ describe("assertSafeCommand", () => {
     expect(() => assertSafeCommand(command)).toThrow("mode");
   });
 
+  it("rejects command without requestedAt", () => {
+    const command = baseCommand();
+    delete command.requestedAt;
+
+    expect(() => assertSafeCommand(command)).toThrow("requestedAt");
+  });
+
+  it("rejects command with invalid requestedAt", () => {
+    expect(() =>
+      assertSafeCommand({
+        ...baseCommand(),
+        requestedAt: "not-a-date"
+      })
+    ).toThrow("requestedAt");
+  });
+
   it("accepts safe credentialRef", () => {
     const command = assertSafeCommand({
       ...baseCommand(),
