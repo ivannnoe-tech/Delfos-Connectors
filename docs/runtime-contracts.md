@@ -316,3 +316,47 @@ a timeline e auditoria com payload sanitizado.
 
 Este exemplo e ficticio e nao contem segredo, connection string, header sensivel ou payload de
 cliente.
+
+## 17. Bridge conceitual: kind (delfos-api) -> capability (delfos-connectors)
+
+A API atual usa `kind` (`query`, `dashboard`, `report`) e `mode` (`demo`, `dry_run`,
+`future_runtime`) nos contratos foundation de `runtime/execution-requests`. O `delfos-connectors`
+define `capability` como contrato futuro, com escopo mais granular.
+
+A traducao `kind -> capability` e conceitual e ainda nao tem implementacao. Nenhuma execucao real
+deve ser criada com base nesta tabela. A traducao real precisara de testes, revisao de seguranca e
+fase explicitamente aprovada.
+
+### Tabela conceitual
+
+| kind (api) | mode (api) | capability futura (connectors) | observacao |
+|------------|------------|--------------------------------|------------|
+| `query` | `dry_run`/`future_runtime` | `execute_query_preview` ou `preview_dataset` | depende do dataset/queryDefinition |
+| `dashboard` | `dry_run`/`future_runtime` | `refresh_dashboard_data` ou `preview_dataset` | depende dos widgets/queries |
+| `report` | `dry_run`/`future_runtime` | `generate_report_preview` | preview demonstrativo |
+| `report` | `export` futuro | `export_report` | export real exige fase futura |
+| connection readiness | foundation atual | `test_connection` | hoje so dry-run declarativo |
+| schema discovery futuro | n/a | `inspect_schema` | nao existe na api atual |
+| field mapping validation futuro | n/a | `validate_mapping` | nao existe na api atual |
+| cost guard futuro | n/a | `estimate_query_cost` | nao existe na api atual |
+
+### Regras de aplicacao da traducao futura
+
+- a traducao so existe como mapeamento documentado; nao existe codigo;
+- a traducao nao deve ser usada para criar execucao real sem fase aprovada;
+- cada capability tem politica propria de permissao, limites, idempotencia e dados permitidos;
+- a traducao deve respeitar `tenantId`, `connectionId`, `credentialRef`, `sourceType` e
+  `schemaMappingVersion`;
+- a traducao deve respeitar limites obrigatorios (`timeoutMs`, `maxRows`, `previewLimit`);
+- comandos derivados nao podem carregar SQL livre, header sensivel, payload bruto, secret ou
+  connection string;
+- `mode` da API (`demo`, `dry_run`, `future_runtime`) nao se confunde com `mode` futuro do
+  connectors (`dry_run`, `demo`, `preview`, `execute`, `export`); `future_runtime` na API e
+  marcador de intencao, sem execucao.
+
+### Relacao com ADR-0008 e ADR-0013
+
+- ADR-0008 define o servico futuro `delfos-connectors` como executor de integracoes pesadas;
+- ADR-0013 define a foundation documental, contratos conceituais e fronteiras multitenant;
+- a traducao `kind -> capability` esta no eixo documental de ADR-0013 e nao autoriza implementacao
+  real sem nova decisao.
