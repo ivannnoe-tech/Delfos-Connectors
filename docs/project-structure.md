@@ -75,5 +75,9 @@ Contem:
 - Sem secrets, connection strings reais, tokens, headers sensiveis ou payload operacional de
   cliente.
 - Links entre documentos devem ser relativos.
+- ADRs deste repositorio usam prefixo `ADR-` maiusculo, como
+  `ADR-0013-connectors-boundary-and-multitenant-runtime-contract.md`.
+- O repositorio `delfos-api` usa `adr-` minusculo por convencao historica propria.
+- Nao renomear ADR-0013 nesta fase; padronizar nomenclatura deve ser avaliado em fase futura.
 - Novas implementacoes reais devem respeitar os documentos canonicos de `delfos-api` e
   `delfos-web`.

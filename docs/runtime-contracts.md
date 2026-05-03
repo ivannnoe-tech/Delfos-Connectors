@@ -330,7 +330,7 @@ fase explicitamente aprovada.
 ### Tabela conceitual
 
 | kind (api) | mode (api) | capability futura (connectors) | observacao |
-|------------|------------|--------------------------------|------------|
+| ------------ | ------------ | -------------------------------- | ------------ |
 | `query` | `dry_run`/`future_runtime` | `execute_query_preview` ou `preview_dataset` | depende do dataset/queryDefinition |
 | `dashboard` | `dry_run`/`future_runtime` | `refresh_dashboard_data` ou `preview_dataset` | depende dos widgets/queries |
 | `report` | `dry_run`/`future_runtime` | `generate_report_preview` | preview demonstrativo |

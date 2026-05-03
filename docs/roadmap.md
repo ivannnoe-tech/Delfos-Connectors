@@ -34,7 +34,7 @@ warnings, checks e estados foundation no `delfos-web`.
 
 ## Fase atual
 
-**Delfos Connectors Documentation Organization**
+### Delfos Connectors Documentation Organization
 
 Objetivo:
 
@@ -45,7 +45,7 @@ Objetivo:
 
 ## Proxima fase planejada
 
-**Delfos Connectors Skeleton Foundation**
+### Delfos Connectors Skeleton Foundation
 
 Somente apos a organizacao documental, essa fase podera criar:
 

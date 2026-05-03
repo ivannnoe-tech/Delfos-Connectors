@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  markdown:
+    name: Markdown
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lint Markdown
+        run: |
+          cat > .markdownlint-cli2.jsonc <<'EOF'
+          {
+            "config": {
+              "MD013": false
+            }
+          }
+          EOF
+          npx --yes markdownlint-cli2 "**/*.md"
+
+      - name: Check relative links
+        run: find . -name "*.md" -print0 | xargs -0 npx --yes markdown-link-check --quiet

@@ -49,6 +49,8 @@ No estado atual do Delfos:
 
 - Este repositorio deve versionar as decisoes e contratos de connectors.
 - Documentos ficam em `docs/`; ADRs ficam em `docs/adr/`.
+- Por historico do repositorio, ADRs de connectors usam prefixo `ADR-` maiusculo. O
+  `delfos-api` usa `adr-` minusculo; padronizacao de nomenclatura fica para fase futura.
 - Exemplos devem ser ficticios e seguros.
 - Nao versionar tokens, passwords, secrets, private keys, connection strings, headers sensiveis,
   cookies, payload real de cliente ou dados de outro tenant.
