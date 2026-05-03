@@ -9,8 +9,8 @@ on:
       - main
 
 jobs:
-  markdown:
-    name: Markdown
+  validation:
+    name: Validation
     runs-on: ubuntu-latest
 
     steps:
@@ -20,7 +20,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Lint Markdown
         run: |
@@ -35,3 +39,15 @@ jobs:
 
       - name: Check relative links
         run: find . -name "*.md" -print0 | xargs -0 npx --yes markdown-link-check --quiet
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint TypeScript
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build

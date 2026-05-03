@@ -12,14 +12,14 @@ Implementado nos repos existentes:
   report-definitions e runtime/execution-requests;
 - `delfos-web`: foundation visual para Connections, Credentials, Field Mappings, Datasets,
   Queries, Dashboards, Widgets, Reports, Runtime Monitor, dry-run, demo execute e timeline;
-- `delfos-connectors`: foundation documental de contratos, fronteiras, seguranca e isolamento.
+- `delfos-connectors`: foundation documental de contratos, fronteiras, seguranca e isolamento,
+  com Skeleton Foundation TypeScript para contratos, sanitizacao, validacao, testes unitarios e
+  fake adapter deterministico.
 
 Tambem ja existe hardening de UX/safety para dry-run, demo execute, timeline, blockers,
 warnings, checks e estados foundation no `delfos-web`.
 
-CI minimo ja esta configurado neste repositorio para validar Markdown e links relativos. Na
-Skeleton Foundation, quando `package.json` existir, o pipeline podera evoluir para
-format:check, lint, test e build.
+CI valida Markdown, links relativos, `npm ci`, `format:check`, lint, testes unitarios e build.
 
 ## Nao implementado
 
@@ -36,7 +36,7 @@ format:check, lint, test e build.
 - descriptografia real de credenciais no fluxo connectors;
 - acesso a banco, API, arquivo ou fonte de cliente.
 
-## Fase atual
+## Fase concluida
 
 ### Delfos Connectors Documentation Organization
 
@@ -47,22 +47,30 @@ Objetivo:
 - revisar consistencia com ADR-0008 a ADR-0012 e docs canonicos de API/Web;
 - deixar explicito que tudo segue foundation/documentacao.
 
-## Proxima fase planejada
+## Fase atual
 
 ### Delfos Connectors Skeleton Foundation
 
-Somente apos a organizacao documental, essa fase podera criar:
+Status: concluida quando `format:check`, lint, testes, build, `git diff --check` e verificacoes de
+escopo passarem.
+
+Esta fase criou:
 
 - `package.json`;
 - `tsconfig`;
-- ESLint, Prettier e Jest, se aplicavel;
+- ESLint, Prettier e Vitest;
 - `src/`;
 - contratos TypeScript;
 - testes unitarios de contratos/sanitizacao;
 - fake connector adapter.
 
-A Skeleton Foundation ainda nao podera criar conector real, worker real, fila real, cache real,
-scheduler real, local agent real, SQL/API externa real, export real ou acesso a fonte de cliente.
+A Skeleton Foundation nao cria conector real, worker real, fila real, cache real, scheduler real,
+local agent real, SQL/API externa real, export real ou acesso a fonte de cliente.
+
+## Proxima fase planejada
+
+Qualquer proxima fase deve manter conectores reais como trabalho futuro ate haver escopo explicito,
+revisao de seguranca e alinhamento com `delfos-api` e `delfos-web`.
 
 ## Fases futuras possiveis
 

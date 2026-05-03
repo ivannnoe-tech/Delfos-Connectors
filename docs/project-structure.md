@@ -1,26 +1,46 @@
 # Project Structure
 
 > Status: documento de organizacao do repositorio `delfos-connectors`.
-> Escopo: estrutura versionavel da foundation documental de connectors.
+> Escopo: estrutura versionavel da foundation documental e Skeleton Foundation TypeScript de
+> connectors.
 
 ## Estrutura atual
 
 ```text
 delfos-connectors/
+|-- .github/
+|   `-- workflows/
+|       `-- ci.yml
+|-- .gitignore
+|-- .prettierrc
 |-- README.md
-`-- docs/
-    |-- adr/
-    |   `-- ADR-0013-connectors-boundary-and-multitenant-runtime-contract.md
-    |-- connectors-foundation.md
-    |-- multitenancy-and-isolation.md
-    |-- project-structure.md
-    |-- roadmap.md
-    |-- runtime-contracts.md
-    `-- security-boundaries.md
+|-- eslint.config.mjs
+|-- package.json
+|-- package-lock.json
+|-- tsconfig.json
+|-- docs/
+|   |-- adr/
+|   |   `-- ADR-0013-connectors-boundary-and-multitenant-runtime-contract.md
+|   |-- connectors-foundation.md
+|   |-- multitenancy-and-isolation.md
+|   |-- project-structure.md
+|   |-- roadmap.md
+|   |-- runtime-contracts.md
+|   `-- security-boundaries.md
+|-- src/
+|   |-- contracts/
+|   |-- runtime/
+|   |-- security/
+|   `-- index.ts
+`-- test/
+    |-- contracts/
+    |-- runtime/
+    `-- security/
 ```
 
-Esta estrutura e intencionalmente documental. Nao ha `package.json`, `src/`, build, teste,
-worker, fila, cache, scheduler, driver, local agent ou conector real nesta fase.
+Esta estrutura agora inclui Skeleton Foundation TypeScript. O codigo em `src/` e limitado a
+contratos, validacao, sanitizacao e fake adapter deterministico. Nao ha worker, fila, cache,
+scheduler, driver, local agent, servidor HTTP, NestJS app ou conector real nesta fase.
 
 ## Relacao com o staging local
 
@@ -55,11 +75,15 @@ Nao deve acessar fonte de cliente diretamente, receber secret bruto ou executar 
 
 ### delfos-connectors
 
-Repositorio de governanca e contratos conceituais para uma fase futura de connectors.
+Repositorio de governanca, contratos conceituais e Skeleton Foundation TypeScript para uma fase
+futura de connectors.
 
 Contem:
 
 - contratos runtime/connectors futuros;
+- tipos TypeScript internos para envelopes seguros;
+- helpers puros de sanitizacao e validacao;
+- fake adapter deterministico para testes/foundation;
 - isolamento multitenant;
 - security boundaries;
 - responsabilidades por componente;
@@ -79,5 +103,7 @@ Contem:
   `ADR-0013-connectors-boundary-and-multitenant-runtime-contract.md`.
 - O repositorio `delfos-api` usa `adr-` minusculo por convencao historica propria.
 - Nao renomear ADR-0013 nesta fase; padronizar nomenclatura deve ser avaliado em fase futura.
+- `src/` nao deve acessar rede, banco, arquivo externo operacional, secret real ou fonte de
+  cliente.
 - Novas implementacoes reais devem respeitar os documentos canonicos de `delfos-api` e
   `delfos-web`.
