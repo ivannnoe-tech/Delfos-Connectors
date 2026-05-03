@@ -1,6 +1,6 @@
 # Multitenancy and Isolation
 
-> Status: documento normativo para a future connectors foundation.
+> Status: documento normativo para a foundation futura de connectors.
 > Escopo: isolamento obrigatorio por tenant, fonte, comando, resultado, evento, log e cache/fila
 > futuros.
 
@@ -95,7 +95,7 @@ Fila, se aprovada futuramente, deve transportar o command envelope completo e se
 Regras:
 
 - envelope carrega `tenantId`;
-- worker valida `tenantId`, `executionRequestId`, capability e source scope;
+- worker futuro valida `tenantId`, `executionRequestId`, capability e source scope;
 - dead-letter e sanitizada;
 - logs sao metadata-only;
 - retries respeitam capability, timeout, idempotencia e limites;

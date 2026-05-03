@@ -1,0 +1,79 @@
+# Project Structure
+
+> Status: documento de organizacao do repositorio `delfos-connectors`.
+> Escopo: estrutura versionavel da foundation documental de connectors.
+
+## Estrutura atual
+
+```text
+delfos-connectors/
+|-- README.md
+`-- docs/
+    |-- adr/
+    |   `-- ADR-0013-connectors-boundary-and-multitenant-runtime-contract.md
+    |-- connectors-foundation.md
+    |-- multitenancy-and-isolation.md
+    |-- project-structure.md
+    |-- roadmap.md
+    |-- runtime-contracts.md
+    `-- security-boundaries.md
+```
+
+Esta estrutura e intencionalmente documental. Nao ha `package.json`, `src/`, build, teste,
+worker, fila, cache, scheduler, driver, local agent ou conector real nesta fase.
+
+## Relacao com o staging local
+
+A raiz local `D:\Delfos_Analytics_Project` nao e repositorio Git. Os repositorios versionaveis
+conhecidos sao:
+
+- `delfos-api`;
+- `delfos-web`;
+- `delfos-connectors`.
+
+Por isso, documentacao especifica de connectors deve viver neste repositorio, nao em arquivos
+soltos na raiz local.
+
+## Responsabilidades dos repositorios
+
+### delfos-api
+
+Backend NestJS da foundation administrativa/declarativa. Registra tenants, users, connections,
+credentials, datasets, field-mappings, query-definitions, dashboard-definitions,
+report-definitions e runtime/execution-requests foundation.
+
+Nao deve executar conector real, SQL real, API externa, worker, fila, cache ou scheduler nesta
+fase.
+
+### delfos-web
+
+Frontend Flutter Web da foundation visual. Exibe Connections, Credentials, Field Mappings,
+Datasets, Queries, Dashboards, Widgets, Reports, Runtime Monitor, dry-run, demo execute e
+timeline.
+
+Nao deve acessar fonte de cliente diretamente, receber secret bruto ou executar conector.
+
+### delfos-connectors
+
+Repositorio de governanca e contratos conceituais para uma fase futura de connectors.
+
+Contem:
+
+- contratos runtime/connectors futuros;
+- isolamento multitenant;
+- security boundaries;
+- responsabilidades por componente;
+- anti-patterns;
+- fora de escopo;
+- ADRs transversais de connectors.
+
+## Convencoes
+
+- Docs em PT-BR.
+- Codigo futuro em ingles.
+- Exemplos sempre ficticios e seguros.
+- Sem secrets, connection strings reais, tokens, headers sensiveis ou payload operacional de
+  cliente.
+- Links entre documentos devem ser relativos.
+- Novas implementacoes reais devem respeitar os documentos canonicos de `delfos-api` e
+  `delfos-web`.

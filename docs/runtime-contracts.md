@@ -280,7 +280,7 @@ Logs nao devem conter segredo, payload externo completo, stack trace bruto ou er
 - `expired`;
 - `not_supported`.
 
-Nem todos os estados precisam existir na implementation atual. Estados novos devem ser integrados
+Nem todos os estados precisam existir na implementacao atual. Estados novos devem ser integrados
 a timeline e auditoria com payload sanitizado.
 
 ## 16. Exemplo conceitual seguro

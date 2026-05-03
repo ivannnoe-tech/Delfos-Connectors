@@ -1,6 +1,6 @@
 # Security Boundaries
 
-> Status: documento normativo para a future connectors foundation.
+> Status: documento normativo para a foundation futura de connectors.
 > Escopo: credenciais, payloads proibidos, logs, erros, previews, cache e fila conceituais.
 
 ## 1. Regras principais
@@ -152,7 +152,7 @@ Se cache for aprovado futuramente:
 Se fila for aprovada futuramente:
 
 - command envelope carrega `tenantId`;
-- workers validam `tenantId`;
+- workers futuros validam `tenantId`;
 - dead-letter e sanitizada;
 - logs sao metadata-only;
 - retries respeitam capability, timeout e idempotencia;
