@@ -92,6 +92,16 @@ npm run build
 
 A fase atual e **Delfos Connectors Skeleton Safety Hardening**.
 
+O skeleton seguro e validado por 106 testes unitarios (contratos, helpers de seguranca,
+`validateExecutionCommand` e `FakeConnectorAdapter` deterministico), todos passando no estado
+atual.
+
+Marco de estabilizacao da foundation (2026-05-16): documentacao agent-ready, testes
+unit/integration reforcados, API E2E smoke com MongoDB em memoria, Web Playwright E2E smoke,
+connectors hardening e CI hardening. Numeros atuais - `delfos-api`: 406 testes + 12 E2E;
+`delfos-web`: 262 testes Flutter + 21 Playwright E2E; `delfos-connectors`: 106 testes. O E2E de
+API e o E2E de Web permanecem em jobs separados/opcionais.
+
 Mesmo com o skeleton tecnico, continuam fora de escopo: conector real, worker real, fila real,
 cache real, scheduler real, local agent real, SQL/API externa real, export real, descriptografia
-real de credenciais e acesso a fonte de cliente.
+real de credenciais e acesso a fonte de cliente. A execucao real permanece bloqueada.
