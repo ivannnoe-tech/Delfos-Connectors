@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { assertSafeCommand } from "../../src/index.js";
+import {
+  assertSafeCommand,
+  ConnectorSafeCommandError,
+  MAX_COMMAND_STRING_LENGTH
+} from "../../src/index.js";
+
+function captureCommandError(run: () => void): ConnectorSafeCommandError {
+  try {
+    run();
+  } catch (error) {
+    if (error instanceof ConnectorSafeCommandError) {
+      return error;
+    }
+    throw error;
+  }
+  throw new Error("Expected assertSafeCommand to throw.");
+}
 
 function baseCommand(): Record<string, unknown> {
   return {
@@ -132,5 +148,76 @@ describe("assertSafeCommand", () => {
 
     expect(command.safeParameters).toEqual({ period: "today" });
     expect(command.metadata).toEqual({ nested: { safe: true } });
+  });
+
+  describe("string length limits", () => {
+    it("accepts a required identifier exactly at the maximum string length", () => {
+      const atLimit = "a".repeat(MAX_COMMAND_STRING_LENGTH);
+
+      const command = assertSafeCommand({ ...baseCommand(), tenantId: atLimit });
+
+      expect(command.tenantId).toBe(atLimit);
+    });
+
+    it("rejects a required identifier above the maximum string length", () => {
+      const oversized = "a".repeat(MAX_COMMAND_STRING_LENGTH + 1);
+
+      const error = captureCommandError(() =>
+        assertSafeCommand({ ...baseCommand(), tenantId: oversized })
+      );
+
+      expect(error.code).toBe("CONNECTOR_COMMAND_INVALID_FIELD");
+      expect(error.category).toBe("validation");
+      expect(error.retryable).toBe(false);
+      expect(error.safeMessage).toContain("tenantId");
+      expect(error.safeMessage).not.toContain(oversized);
+      expect(JSON.stringify(error.safeMetadata)).not.toContain(oversized);
+      expect(error.safeMetadata).toMatchObject({
+        field: "tenantId",
+        maxLength: MAX_COMMAND_STRING_LENGTH
+      });
+    });
+
+    it("accepts an optional reference exactly at the maximum string length", () => {
+      const atLimit = "a".repeat(MAX_COMMAND_STRING_LENGTH);
+
+      const command = assertSafeCommand({ ...baseCommand(), datasetId: atLimit });
+
+      expect(command.datasetId).toBe(atLimit);
+    });
+
+    it("rejects an optional reference above the maximum string length", () => {
+      const oversized = "a".repeat(MAX_COMMAND_STRING_LENGTH + 1);
+
+      const error = captureCommandError(() =>
+        assertSafeCommand({ ...baseCommand(), datasetId: oversized })
+      );
+
+      expect(error.code).toBe("CONNECTOR_COMMAND_INVALID_FIELD");
+      expect(error.safeMetadata).toMatchObject({ field: "datasetId" });
+      expect(JSON.stringify(error)).not.toContain(oversized);
+    });
+
+    it("does not silently truncate an oversized field to the limit", () => {
+      const oversized = "a".repeat(MAX_COMMAND_STRING_LENGTH + 1);
+
+      const error = captureCommandError(() =>
+        assertSafeCommand({ ...baseCommand(), tenantId: oversized })
+      );
+
+      expect(error.code).toBe("CONNECTOR_COMMAND_INVALID_FIELD");
+    });
+
+    it("still rejects a required identifier that is an empty string", () => {
+      expect(() => assertSafeCommand({ ...baseCommand(), tenantId: "" })).toThrow("tenantId");
+    });
+
+    it("still rejects an optional reference that is an empty string", () => {
+      const error = captureCommandError(() =>
+        assertSafeCommand({ ...baseCommand(), datasetId: "" })
+      );
+
+      expect(error.code).toBe("CONNECTOR_COMMAND_INVALID_FIELD");
+    });
   });
 });

@@ -15,6 +15,13 @@ import {
 } from "./forbidden-fields.js";
 import { sanitizeMetadata } from "./sanitize-metadata.js";
 
+/**
+ * Maximum length allowed for any identifier/reference/correlation string in the
+ * connector command envelope. Bounds memory/serialization cost and prevents
+ * oversized-payload denial-of-service through the command surface.
+ */
+export const MAX_COMMAND_STRING_LENGTH = 256;
+
 const ALLOWED_COMMAND_FIELDS = new Set([
   "executionRequestId",
   "tenantId",
@@ -104,8 +111,8 @@ export function assertSafeCommand(command: unknown): ConnectorExecutionCommand {
   const capability = readCapability(command.capability);
   const mode = readMode(command.mode);
   const requestedAt = readRequiredIsoString(command, "requestedAt");
-  const credentialRef = readOptionalString(command.credentialRef);
-  const connectionId = readOptionalString(command.connectionId);
+  const credentialRef = readOptionalString(command.credentialRef, "credentialRef");
+  const connectionId = readOptionalString(command.connectionId, "connectionId");
 
   if (credentialRef !== undefined && isSuspiciousCredentialRef(credentialRef)) {
     throwCommandError(
@@ -126,23 +133,26 @@ export function assertSafeCommand(command: unknown): ConnectorExecutionCommand {
   return removeUndefined({
     executionRequestId,
     tenantId,
-    actorId: readOptionalString(command.actorId),
-    actorRole: readOptionalString(command.actorRole),
+    actorId: readOptionalString(command.actorId, "actorId"),
+    actorRole: readOptionalString(command.actorRole, "actorRole"),
     connectionId,
     credentialRef,
-    datasetId: readOptionalString(command.datasetId),
-    fieldMappingId: readOptionalString(command.fieldMappingId),
-    queryDefinitionId: readOptionalString(command.queryDefinitionId),
-    dashboardDefinitionId: readOptionalString(command.dashboardDefinitionId),
-    reportDefinitionId: readOptionalString(command.reportDefinitionId),
-    sourceType: readOptionalString(command.sourceType),
+    datasetId: readOptionalString(command.datasetId, "datasetId"),
+    fieldMappingId: readOptionalString(command.fieldMappingId, "fieldMappingId"),
+    queryDefinitionId: readOptionalString(command.queryDefinitionId, "queryDefinitionId"),
+    dashboardDefinitionId: readOptionalString(
+      command.dashboardDefinitionId,
+      "dashboardDefinitionId"
+    ),
+    reportDefinitionId: readOptionalString(command.reportDefinitionId, "reportDefinitionId"),
+    sourceType: readOptionalString(command.sourceType, "sourceType"),
     capability,
     mode,
     requestedAt,
     requestId,
     correlationId,
     safeParameters: sanitizeMetadata(command.safeParameters),
-    schemaMappingVersion: readOptionalString(command.schemaMappingVersion),
+    schemaMappingVersion: readOptionalString(command.schemaMappingVersion, "schemaMappingVersion"),
     maxRows: readOptionalPositiveInteger(command.maxRows, "maxRows"),
     timeoutMs: readOptionalPositiveInteger(command.timeoutMs, "timeoutMs"),
     previewLimit: readOptionalPositiveInteger(command.previewLimit, "previewLimit"),
@@ -166,20 +176,44 @@ function readRequiredString(record: Record<string, unknown>, field: string): str
       }
     );
   }
+  assertStringWithinLimit(value, field);
   return value;
 }
 
-function readOptionalString(value: unknown): string | undefined {
+function readOptionalString(value: unknown, field: string): string | undefined {
   if (value === undefined || value === null) {
     return undefined;
   }
   if (typeof value !== "string" || value.trim().length === 0) {
     throwCommandError(
       "CONNECTOR_COMMAND_INVALID_FIELD",
-      "Connector command contains invalid string field."
+      "Connector command contains invalid string field.",
+      "validation",
+      {
+        field
+      }
     );
   }
+  assertStringWithinLimit(value, field);
   return value;
+}
+
+/**
+ * Rejects an oversized string field. The thrown error names the field but never
+ * echoes the oversized value, keeping the safe error envelope free of raw payload.
+ */
+function assertStringWithinLimit(value: string, field: string): void {
+  if (value.length > MAX_COMMAND_STRING_LENGTH) {
+    throwCommandError(
+      "CONNECTOR_COMMAND_INVALID_FIELD",
+      `Connector command field ${field} exceeds the maximum allowed string length.`,
+      "validation",
+      {
+        field,
+        maxLength: MAX_COMMAND_STRING_LENGTH
+      }
+    );
+  }
 }
 
 function readRequiredIsoString(record: Record<string, unknown>, field: string): string {

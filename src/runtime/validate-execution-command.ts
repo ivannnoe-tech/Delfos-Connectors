@@ -1,6 +1,6 @@
 import type { ConnectorExecutionCommand } from "../contracts/connector-execution-command.js";
 import type { ConnectorExecutionError } from "../contracts/connector-execution-error.js";
-import { assertSafeCommand } from "../security/assert-safe-command.js";
+import { assertSafeCommand, MAX_COMMAND_STRING_LENGTH } from "../security/assert-safe-command.js";
 import { sanitizeError } from "../security/sanitize-error.js";
 import { sanitizeMetadata } from "../security/sanitize-metadata.js";
 
@@ -87,5 +87,10 @@ function readSafeContext(
 }
 
 function readString(value: unknown): string | undefined {
-  return typeof value === "string" && value.length > 0 ? value : undefined;
+  // An oversized value is not echoed back as error context: the envelope falls
+  // back to "unknown" instead of carrying a raw oversized payload.
+  if (typeof value !== "string" || value.length === 0) {
+    return undefined;
+  }
+  return value.length <= MAX_COMMAND_STRING_LENGTH ? value : undefined;
 }

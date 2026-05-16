@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateExecutionCommand } from "../../src/index.js";
+import { MAX_COMMAND_STRING_LENGTH, validateExecutionCommand } from "../../src/index.js";
 
 function baseCommand(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -230,6 +230,60 @@ describe("validateExecutionCommand", () => {
         const serialized = JSON.stringify(result.error);
         expect(serialized).not.toContain("postgres://");
         expect(serialized).not.toContain("fake-token-123");
+      }
+    });
+  });
+
+  describe("string length limits", () => {
+    it("rejects an oversized required identifier with a structured validation error", () => {
+      const oversized = "a".repeat(MAX_COMMAND_STRING_LENGTH + 1);
+
+      const result = validateExecutionCommand(baseCommand({ tenantId: oversized }));
+
+      expect(result.valid).toBe(false);
+      if (!result.valid) {
+        expect(result.error.code).toBe("CONNECTOR_COMMAND_INVALID_FIELD");
+        expect(result.error.category).toBe("validation");
+        expect(result.error.retryable).toBe(false);
+      }
+    });
+
+    it("never echoes an oversized identifier into the error envelope", () => {
+      const oversized = "z".repeat(MAX_COMMAND_STRING_LENGTH + 5000);
+
+      const result = validateExecutionCommand(baseCommand({ tenantId: oversized }));
+
+      expect(result.valid).toBe(false);
+      if (!result.valid) {
+        expect(JSON.stringify(result.error)).not.toContain(oversized);
+        expect(result.error.tenantId).toBe("unknown");
+        expect(result.error.safeMessage).not.toContain(oversized);
+      }
+    });
+
+    it("rejects an oversized optional reference", () => {
+      const oversized = "a".repeat(MAX_COMMAND_STRING_LENGTH + 1);
+
+      const result = validateExecutionCommand(baseCommand({ datasetId: oversized }));
+
+      expect(result.valid).toBe(false);
+      if (!result.valid) {
+        expect(result.error.code).toBe("CONNECTOR_COMMAND_INVALID_FIELD");
+        expect(result.error.category).toBe("validation");
+      }
+    });
+
+    it("accepts identifiers exactly at the maximum string length", () => {
+      const atLimit = "a".repeat(MAX_COMMAND_STRING_LENGTH);
+
+      const result = validateExecutionCommand(
+        baseCommand({ tenantId: atLimit, datasetId: atLimit })
+      );
+
+      expect(result.valid).toBe(true);
+      if (result.valid) {
+        expect(result.command.tenantId).toBe(atLimit);
+        expect(result.command.datasetId).toBe(atLimit);
       }
     });
   });
