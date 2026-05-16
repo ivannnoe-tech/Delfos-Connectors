@@ -32,9 +32,9 @@ provider de credenciais; modos `execute` e `export` retornam `not_supported`.
 
 As **regras canônicas compartilhadas** vivem no repositório `delfos-api`:
 
-- [`delfos-api/AGENTS.md`](../delfos-api/AGENTS.md) — governança de agentes e stop conditions (§9).
-- [`delfos-api/docs/`](../delfos-api/docs/) — documentação canônica do projeto.
-- [`delfos-api/docs/quality-checklist.md`](../delfos-api/docs/quality-checklist.md) — DoD canônica.
+- `delfos-api/AGENTS.md` — governança de agentes e stop conditions (§9).
+- `delfos-api/docs/` — documentação canônica do projeto.
+- `delfos-api/docs/quality-checklist.md` — DoD canônica.
 - Camada agent-ready canônica: `delfos-api/docs/agent-*.md`
   (ex.: `agent-operating-model.md`, `agent-validation-checklist.md`, `agent-stop-conditions.md`).
 
@@ -54,7 +54,7 @@ canônicos**. Registre a divergência como pendência de validação humana.
 
 ## Regra de tamanho de arquivo
 
-Fonte canônica: [`delfos-api/docs/quality-checklist.md`](../delfos-api/docs/quality-checklist.md) §0.1.
+Fonte canônica: `delfos-api/docs/quality-checklist.md` §0.1.
 
 | Faixa               | Regra                                                                |
 | ------------------- | -------------------------------------------------------------------- |
@@ -66,7 +66,7 @@ Fonte canônica: [`delfos-api/docs/quality-checklist.md`](../delfos-api/docs/qua
 ## Stop conditions
 
 Fonte canônica: `delfos-api/docs/agent-stop-conditions.md` (base em
-[`delfos-api/AGENTS.md` §9](../delfos-api/AGENTS.md)). O agente **deve parar e pedir validação
+`delfos-api/AGENTS.md` §9). O agente **deve parar e pedir validação
 humana** antes de prosseguir, em especial quando:
 
 - houver intenção de **dispatch real** sem ADR aprovada;
