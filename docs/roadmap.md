@@ -2,6 +2,8 @@
 
 > Status: planejamento do repositorio `delfos-connectors`.
 > Escopo: fases documentais e tecnicas de connectors.
+> Roadmap geral do produto e fases do Delfos: ver `delfos-api/docs/roadmap.md`.
+> Definicao formal de Fase 1 e Fase 2: ver `delfos-api/docs/adr/adr-0024-phase-1-and-phase-2-definition.md`.
 
 ## Estado atual
 
