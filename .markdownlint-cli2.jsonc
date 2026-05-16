@@ -1,0 +1,10 @@
+{
+  // Markdown lint config for delfos-connectors.
+  // Only the repository's own docs are linted; dependencies and build
+  // artifacts are excluded so third-party README files never fail CI.
+  "config": {
+    "MD013": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**", "dist/**", "coverage/**"]
+}
