@@ -20,7 +20,9 @@ delfos-connectors/
 |-- tsconfig.json
 |-- docs/
 |   |-- adr/
-|   |   `-- ADR-0013-connectors-boundary-and-multitenant-runtime-contract.md
+|   |   |-- ADR-0013-connectors-boundary-and-multitenant-runtime-contract.md
+|   |   `-- README.md
+|   |-- README.md
 |   |-- connectors-foundation.md
 |   |-- multitenancy-and-isolation.md
 |   |-- project-structure.md
