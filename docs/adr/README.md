@@ -17,8 +17,9 @@ consequencias. ADRs sao imutaveis: quando uma decisao e revogada, cria-se um nov
 ## Numeracao entre repositorios
 
 A numeracao de ADRs do Delfos Analytics e **continua entre repositorios**. O `delfos-api` mantem
-a sequencia principal (ADR-0001 a ADR-0024). O `delfos-connectors` versiona apenas o ADR que
-nasceu sob a fronteira de connectors:
+a sequencia principal (ADR-0001 em diante; a sequencia segue crescendo no repositorio
+`delfos-api`). O `delfos-connectors` versiona apenas o ADR que nasceu sob a fronteira de
+connectors:
 
 - **ADR-0013** vive aqui (`delfos-connectors/docs/adr/`) por pertencer ao escopo de governanca
   documental deste repositorio. Por historico, usa prefixo maiusculo `ADR-`; os ADRs do
@@ -48,6 +49,7 @@ Decisoes que impactam diretamente a fronteira de connectors e sao mantidas no `d
 - ADR-0015 — Runtime connectors command envelope bridge (Proposed)
 - ADR-0021 — Credential decryption in future execution (Proposed)
 - ADR-0022 — Connector dispatch transport (Proposed)
+- ADR-0024 — Phase 1 and Phase 2 definition
 
 > Execucao real de conectores, worker, fila, cache, scheduler, local agent, dispatch real e
 > descriptografia real de credenciais continuam **fora de escopo**. Qualquer implementacao real

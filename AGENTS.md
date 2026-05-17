@@ -46,9 +46,10 @@ canônicos**. Registre a divergência como pendência de validação humana.
 - **Neste repositório:**
   [ADR-0013](./docs/adr/ADR-0013-connectors-boundary-and-multitenant-runtime-contract.md) —
   connectors boundary e contrato de runtime multitenant.
-- **No `delfos-api`:** ADR-0008, ADR-0012, ADR-0015, ADR-0021, ADR-0022.
+- **No `delfos-api`:** ADR-0008, ADR-0012, ADR-0014, ADR-0015, ADR-0021, ADR-0022.
   - ADR-0008 a ADR-0012 definem conectores reais, local agent, filas, cache e workers como
     fases futuras, não introduzíveis sem decisão explícita.
+  - ADR-0014 define a foundation de runtime execution requests.
   - ADR-0015 documenta o planejamento da bridge `ExecutionRequest → ConnectorExecutionCommand`.
   - **ADR-0021 e ADR-0022 estão `Proposed` e bloqueiam execução real.**
 
