@@ -22,6 +22,10 @@
 
 Envelope futuro emitido pelo `delfos-api` para o `delfos-connectors`.
 
+A bridge no lado do `delfos-api` que emitiria esse envelope e governada pela ADR-0015 do
+`delfos-api`, atualmente com status `Proposed`; portanto este contrato de envelope permanece
+conceitual ate que a ADR-0015 seja `Accepted`.
+
 Campos conceituais:
 
 - `executionRequestId`;
@@ -329,6 +333,11 @@ deve ser criada com base nesta tabela. A traducao real precisara de testes, revi
 fase explicitamente aprovada.
 
 ### Tabela conceitual
+
+> **Tabela nao normativa e nao autorizadora.** Nenhum codigo neste repositorio implementa esta
+> traducao; ela e apenas um mapeamento documentado para alinhamento conceitual. A tabela nao
+> autoriza criar execucao real, bridge, dispatch ou conector, e nao substitui ADR aprovada nem
+> revisao de seguranca.
 
 | kind (api) | mode (api) | capability futura (connectors) | observacao |
 | ------------ | ------------ | -------------------------------- | ------------ |
