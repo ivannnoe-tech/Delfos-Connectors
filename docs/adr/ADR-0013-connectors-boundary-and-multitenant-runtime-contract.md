@@ -2,9 +2,11 @@
 
 - **Status**: Accepted
 - **Data**: 2026-05-03
-- **Fase impactada**: Delfos Connectors Foundation e fases futuras de execucao real
-- **Implementacao atual**: documentacao, contratos TypeScript, sanitizacao, validacao e fake
-  adapter deterministico; sem execucao real
+- **Autores**: Equipe Delfos Analytics
+- **Repositório**: delfos-connectors
+- **Fase impactada**: Delfos Connectors Foundation e fases futuras de execução real
+- **Implementação**: documentação, contratos TypeScript, sanitização, validação e fake
+  adapter determinístico; sem execução real
 
 > Nota de status - 2026-05-03: apos a Skeleton Foundation, o repositorio contem contratos
 > TypeScript, sanitizacao, validacao e fake adapter. Esta decisao continua nao autorizando
