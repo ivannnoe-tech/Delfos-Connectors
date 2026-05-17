@@ -75,33 +75,19 @@ Todo resultado e evento futuro deve carregar:
 Resultados nao podem conter dados de outro tenant. Eventos nao podem conter payload completo,
 segredo, stack trace ou dados pessoais desnecessarios.
 
-## 6. Cache futuro
+## 6. Cache e fila futuros
 
-Cache, se aprovado futuramente, deve ser apenas conceitual ate haver implementacao autorizada.
+Cache e fila, se aprovados futuramente, devem ser apenas conceituais ate haver implementacao
+autorizada. Ambos sao orientados ao isolamento por tenant: cache usa chave composta com
+`tenantId` e fila transporta `tenantId` no envelope, com worker futuro validando
+`tenantId`, `executionRequestId`, capability e source scope.
 
-Regras para qualquer desenho futuro:
+As regras detalhadas de cache e fila futuros sao definidas uma unica vez em
+[`security-boundaries.md`](./security-boundaries.md) (secoes "Cache futuro sem implementacao" e
+"Fila futura sem implementacao"). Consultar esse documento como fonte canonica em vez de duplicar
+as listas aqui.
 
-- chave composta por `tenantId + connectionId + capability + parametersHash`;
-- nunca cachear secrets;
-- nunca cachear erro bruto;
-- nunca usar cache global sem tenant scope;
-- nunca reaproveitar resultado entre tenants;
-- incluir TTL, invalidacao, auditoria e politica de mascaramento antes de implementar.
-
-## 7. Fila futura
-
-Fila, se aprovada futuramente, deve transportar o command envelope completo e seguro.
-
-Regras:
-
-- envelope carrega `tenantId`;
-- worker futuro valida `tenantId`, `executionRequestId`, capability e source scope;
-- dead-letter e sanitizada;
-- logs sao metadata-only;
-- retries respeitam capability, timeout, idempotencia e limites;
-- nenhum retry deve tentar resolver recurso sem tenant.
-
-## 8. Varias empresas com dados diferentes
+## 7. Varias empresas com dados diferentes
 
 O Delfos deve aceitar que cada empresa tenha:
 
@@ -118,7 +104,7 @@ Por isso, o runtime futuro nao pode executar assumindo contrato fisico unico. A 
 passar por connection, `credentialRef`, field mappings, dataset, query definition e
 dashboard/report definition.
 
-## 9. Validacao de compatibilidade
+## 8. Validacao de compatibilidade
 
 O futuro runtime deve bloquear ou degradar execucoes quando:
 
@@ -131,7 +117,7 @@ O futuro runtime deve bloquear ou degradar execucoes quando:
 
 Warnings podem orientar ajustes. Blockers devem impedir execucao real.
 
-## 10. Proibicoes de isolamento
+## 9. Proibicoes de isolamento
 
 - buscar por `connectionId` sem `tenantId`;
 - buscar por `credentialRef` sem `tenantId`;

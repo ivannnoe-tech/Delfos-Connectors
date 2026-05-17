@@ -2,6 +2,9 @@
 
 > Status: documento normativo para a foundation futura de connectors.
 > Escopo: credenciais, payloads proibidos, logs, erros, previews, cache e fila conceituais.
+> Este documento e a **fonte canonica unica** da lista de campos proibidos (secao 2) e das
+> regras conceituais de cache e fila futuros (secoes 8 e 9). Outros documentos apontam para este
+> documento em vez de duplicar essas listas.
 
 ## 1. Regras principais
 

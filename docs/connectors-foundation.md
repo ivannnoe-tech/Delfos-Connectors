@@ -180,6 +180,11 @@ Query/report/dashboard devem passar por dataset e mapping antes de qualquer exec
 
 ## 10. Anti-patterns proibidos
 
+> A lista canonica de campos proibidos (secrets, tokens, connection strings, headers sensiveis,
+> stack trace bruto etc.) e as regras conceituais de cache e fila futuros vivem em
+> [`security-boundaries.md`](./security-boundaries.md). Os itens abaixo sao um resumo de
+> anti-patterns gerais; em caso de duvida, `security-boundaries.md` prevalece.
+
 - executar fonte externa direto pelo `delfos-web`;
 - executar fonte externa direto em controller da API;
 - usar `tenantId` apenas como filtro opcional;
