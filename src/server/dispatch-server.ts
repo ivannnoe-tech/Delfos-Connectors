@@ -1,11 +1,13 @@
 import { createServer, type Server, type ServerOptions } from "node:https";
 
-import { handleDispatchRequest } from "./dispatch-request-handler.js";
+import { type ConnectorAdapter, handleDispatchRequest } from "./dispatch-request-handler.js";
 
 export interface DispatchServerOptions {
   readonly cert: ServerOptions["cert"];
   readonly key: ServerOptions["key"];
   readonly ca: ServerOptions["ca"];
+  /** Connector adapter to delegate to. Defaults to the fake adapter (real execution OFF). */
+  readonly adapter?: ConnectorAdapter;
 }
 
 const DISPATCH_PATH = "/dispatch";
@@ -37,9 +39,12 @@ export function createDispatchServer(options: DispatchServerOptions): Server {
       const chunks: Buffer[] = [];
       request.on("data", (chunk: Buffer) => chunks.push(chunk));
       request.on("end", () => {
-        const result = handleDispatchRequest(Buffer.concat(chunks).toString("utf8"));
-        response.writeHead(result.statusCode, { "content-type": "application/json" });
-        response.end(result.body);
+        void handleDispatchRequest(Buffer.concat(chunks).toString("utf8"), options.adapter).then(
+          (result) => {
+            response.writeHead(result.statusCode, { "content-type": "application/json" });
+            response.end(result.body);
+          }
+        );
       });
     }
   );

@@ -1,3 +1,4 @@
+import type { ConnectorExecutionResult } from "../contracts/connector-execution-result.js";
 import { FakeConnectorAdapter } from "../runtime/fake-connector-adapter.js";
 import { sanitizeError } from "../security/sanitize-error.js";
 
@@ -6,16 +7,32 @@ export interface DispatchHandlerResponse {
   readonly body: string;
 }
 
-const adapter = new FakeConnectorAdapter();
+/**
+ * A connector adapter the dispatch receiver can delegate to. Defaults to the
+ * deterministic {@link FakeConnectorAdapter}; a real adapter (e.g. REST
+ * test_connection, ADR-0040) is opt-in via {@link createDispatchServer}, so real
+ * execution stays OFF by default.
+ */
+export interface ConnectorAdapter {
+  execute(
+    command: unknown,
+    secret?: string
+  ): ConnectorExecutionResult | Promise<ConnectorExecutionResult>;
+}
+
+const fakeAdapter = new FakeConnectorAdapter();
 
 /**
  * Handles a connector dispatch request body (ADR-0039). The body is
- * `{ command, secret? }`: the command is validated and run through the fake
- * adapter (no real source execution — execute/export return `not_supported`),
- * and the result is a safe `ConnectorExecutionResult`. The dispatched secret is
- * intentionally **never** read, logged, used or echoed (ADR-0037).
+ * `{ command, secret? }`. The command is run through the configured adapter and
+ * the result is a safe `ConnectorExecutionResult`. The secret is forwarded to
+ * the adapter just-in-time (used only by a real adapter for outbound auth) and
+ * is never logged or echoed (ADR-0037). Invalid JSON or a non-object body -> 400.
  */
-export function handleDispatchRequest(rawBody: string): DispatchHandlerResponse {
+export async function handleDispatchRequest(
+  rawBody: string,
+  adapter: ConnectorAdapter = fakeAdapter
+): Promise<DispatchHandlerResponse> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawBody);
@@ -27,12 +44,23 @@ export function handleDispatchRequest(rawBody: string): DispatchHandlerResponse 
     return badRequest("CONNECTOR_DISPATCH_INVALID_BODY", "Request body must be a JSON object.");
   }
 
-  // `secret` (if present) is deliberately not read: the skeleton performs no
-  // real execution, so the plaintext is dropped without touching it.
   const command = (parsed as { readonly command?: unknown }).command;
-  const result = adapter.execute(command);
+  const secret = readSecret(parsed);
+
+  let result: ConnectorExecutionResult;
+  try {
+    result = await adapter.execute(command, secret);
+  } catch {
+    // Adapters are expected to return a safe result, never throw; guard anyway.
+    return serverError();
+  }
 
   return { statusCode: 200, body: JSON.stringify(result) };
+}
+
+function readSecret(parsed: object): string | undefined {
+  const value = (parsed as { readonly secret?: unknown }).secret;
+  return typeof value === "string" ? value : undefined;
 }
 
 function badRequest(code: string, message: string): DispatchHandlerResponse {
@@ -41,4 +69,17 @@ function badRequest(code: string, message: string): DispatchHandlerResponse {
     {}
   );
   return { statusCode: 400, body: JSON.stringify({ error }) };
+}
+
+function serverError(): DispatchHandlerResponse {
+  const error = sanitizeError(
+    {
+      code: "CONNECTOR_DISPATCH_ADAPTER_ERROR",
+      safeMessage: "Connector dispatch failed.",
+      category: "internal",
+      retryable: false
+    },
+    {}
+  );
+  return { statusCode: 500, body: JSON.stringify({ error }) };
 }
