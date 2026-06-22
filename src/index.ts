@@ -9,6 +9,7 @@ export * from "./contracts/connector-safe-metadata.js";
 export * from "./contracts/connector-source-scope.js";
 export * from "./contracts/connector-tenant-scope.js";
 export * from "./runtime/fake-connector-adapter.js";
+export * from "./runtime/node-https-outbound-client.js";
 export * from "./runtime/rest-test-connection-adapter.js";
 export * from "./runtime/validate-execution-command.js";
 export * from "./security/assert-safe-command.js";
